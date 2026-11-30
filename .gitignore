@@ -1,0 +1,17 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secrets et réglages locaux (jamais dans Git)
+.env
+
+# Documents téléchargés et fichiers générés (on garde seulement les URL dans Git)
+data/raw/
+data/processed/
+
+# Éditeurs
+.vscode/
+.idea/

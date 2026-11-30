@@ -1,0 +1,41 @@
+Metadata-Version: 2.4
+Name: rag-be
+Version: 0.1.0
+Summary: Démo d'assistant IA sur les règles du statut d'indépendant en Belgique (RAG sur Azure)
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn[standard]>=0.30
+Requires-Dist: pydantic-settings>=2.4
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: httpx>=0.27; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+Dynamic: license-file
+
+# rag-independant-belgique
+
+Démo d'assistant IA qui répond aux questions sur le statut d'indépendant en Belgique,
+uniquement à partir de documents publics officiels, avec les sources citées.
+
+Projet d'apprentissage et de démonstration (RAG sur Azure). En construction.
+
+> Information générale, pas un conseil juridique. Vérifiez toujours auprès de votre caisse sociale.
+
+## Lancer en local (Windows, PowerShell)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+pytest
+uvicorn rag_be.api:app --reload
+```
+
+Puis ouvrir http://127.0.0.1:8000/health et http://127.0.0.1:8000/docs.
+
+## Licence
+
+MIT
