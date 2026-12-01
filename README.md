@@ -17,7 +17,17 @@ pytest
 uvicorn rag_be.api:app --reload
 ```
 
-Puis ouvrir http://127.0.0.1:8000/health et http://127.0.0.1:8000/docs.
+Puis ouvrir http://127.0.0.1:8000 (la page de la démo), http://127.0.0.1:8000/health
+et http://127.0.0.1:8000/docs (la documentation de l'API).
+
+La page appelle `POST /api/ask` avec `{"question": "..."}`. Il faut le fichier `.env`
+et une connexion Azure (`az login`), voir [docs/azure-etape4.md](docs/azure-etape4.md).
+
+## Limites de la démo publique
+
+- 10 questions par visiteur et par jour, 300 pour tout le site (réglables dans `.env`).
+- L'adresse IP n'est jamais gardée en clair : seulement une empreinte, en mémoire.
+- Question limitée à 500 caractères. Les erreurs internes ne sont pas montrées au visiteur.
 
 ## Licence
 

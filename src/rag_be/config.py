@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     # Mesuré le 01/12 : 5 rate q09, 50 rate q22, 15 trouve tout (faits_dans_contexte 1.0).
     search_knn: int = 15
 
+    # Limites de la démo publique (protègent le budget Azure)
+    daily_limit_per_visitor: int = 10  # questions par visiteur et par jour
+    daily_limit_total: int = 300  # questions par jour pour tout le site
+    question_max_chars: int = 500
+
 
 @lru_cache
 def get_settings() -> Settings:

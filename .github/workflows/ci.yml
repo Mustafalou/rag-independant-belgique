@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:        # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q          # les tests n'appellent pas Azure : aucun secret nécessaire
+
+  build:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write         # autorise la publication sur ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nom de l'image (ghcr.io/<propriétaire>/<dépôt>, en minuscules)
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # fourni automatiquement
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.img.outputs.name }}:latest
+            ${{ steps.img.outputs.name }}:${{ github.sha }}
+
+  deploy:
+    needs: build
+    # Seulement si les variables Azure du dépôt sont remplies
+    if: github.ref == 'refs/heads/main' && vars.AZURE_RESOURCE_GROUP != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write         # GitHub prouve son identité à Azure (OIDC), sans mot de passe
+      contents: read
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Déployer la nouvelle image
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update -n "${{ vars.AZURE_APP }}" -g "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
