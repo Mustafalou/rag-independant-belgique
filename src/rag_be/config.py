@@ -10,6 +10,17 @@ class Settings(BaseSettings):
 
     app_env: str = "local"
 
+    # Foundry (modèles). Ex. https://fdy-jobradar.openai.azure.com
+    azure_openai_endpoint: str = ""
+    embedding_deployment: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
+    chat_deployment: str = "gpt-4.1-mini"
+    openai_api_version: str = "2024-10-21"
+
+    # Azure AI Search. Ex. https://srch-ragbe-may.search.windows.net
+    search_endpoint: str = ""
+    search_index: str = "independant-fr"
+
 
 @lru_cache
 def get_settings() -> Settings:
