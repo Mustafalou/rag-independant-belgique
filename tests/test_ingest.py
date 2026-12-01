@@ -47,6 +47,18 @@ def test_extract_ignore_l_aide_du_cms():
     assert texte == "Texte utile."
 
 
+def test_extract_garde_les_en_tetes_des_tableaux():
+    html = """<main><h1>Montants</h1><table>
+    <thead><tr><th> </th><th>Première année</th><th>Après un an</th></tr></thead>
+    <tbody><tr><th>Isolé</th><td>65,56 euros</td><td>65,56 euros</td></tr>
+    <tr><th>Cohabitant</th><td>50,28 euros</td><td>56,21 euros</td></tr></tbody>
+    </table></main>"""
+    assert extract(html).sections[0].paragraphs == [
+        "- Isolé ; Première année : 65,56 euros ; Après un an : 65,56 euros",
+        "- Cohabitant ; Première année : 50,28 euros ; Après un an : 56,21 euros",
+    ]
+
+
 def test_chunk_respecte_la_taille_et_le_chevauchement():
     paragraphs = [" ".join(f"mot{i}" for i in range(start, start + 100)) for start in (0, 100, 200)]
     doc = Document(title="Page", sections=[Section(heading="Partie", paragraphs=paragraphs)])

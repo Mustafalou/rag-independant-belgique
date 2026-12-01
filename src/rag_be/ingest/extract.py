@@ -55,6 +55,50 @@ def _own_text(el: Tag) -> str:
     return " ".join(" ".join(parts).split())
 
 
+def _cell(el: Tag) -> str:
+    return " ".join(el.get_text(" ", strip=True).split())
+
+
+def _table_rows(table: Tag) -> list[str]:
+    """Une ligne de texte par ligne du tableau, chaque valeur avec son en-tête de colonne.
+
+    Sans ça, un tableau devient « Isolé - 65,56 euros 65,56 euros 65,56 euros » et
+    on ne sait plus quelle valeur correspond à quelle colonne.
+    """
+    rows = [tr.find_all(["th", "td"]) for tr in table.find_all("tr")]
+    rows = [r for r in rows if r]
+    if not rows:
+        return []
+    headers = [_cell(c) for c in rows[0]] if all(c.name == "th" for c in rows[0]) else []
+    body = rows[1:] if headers else rows
+    lines = []
+    for row in body:
+        parts = []
+        for i, cell in enumerate(row):
+            value = _cell(cell)
+            header = headers[i] if i < len(headers) else ""
+            if not value:
+                continue
+            if cell.name == "th" or not header:
+                parts.append(value)  # étiquette de ligne, ex. « Isolé »
+            else:
+                parts.append(f"{header} : {value}")
+        if parts:
+            lines.append(" ; ".join(parts))
+    return lines
+
+
+def _flatten_tables(soup: BeautifulSoup, root: Tag) -> None:
+    """Remplace chaque tableau par une liste à puces lisible."""
+    for table in root.find_all("table"):
+        ul = soup.new_tag("ul")
+        for line in _table_rows(table):
+            li = soup.new_tag("li")
+            li.string = line
+            ul.append(li)
+        table.replace_with(ul)
+
+
 def extract(html: str) -> Document:
     soup = BeautifulSoup(html, "html.parser")
     root = soup.find("main") or soup.body or soup
@@ -62,6 +106,7 @@ def extract(html: str) -> Document:
         tag.decompose()
     for tag in root.find_all(class_=NOISE_CLASSES):
         tag.decompose()
+    _flatten_tables(soup, root)
 
     h1 = root.find("h1")
     title = h1.get_text(" ", strip=True) if h1 else ""
