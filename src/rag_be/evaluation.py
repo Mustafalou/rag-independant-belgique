@@ -2,6 +2,8 @@
 
 Quatre mesures, de la moins chère à la plus chère :
 - recherche  : une des pages attendues est-elle dans les 5 morceaux trouvés ? (hit@5)
+- contexte   : part des faits attendus présents dans le texte des 5 morceaux trouvés.
+               Plus sévère que hit@5 : la bonne page ne suffit pas, il faut le bon morceau.
 - faits      : part des faits attendus présents dans la réponse (comparaison de texte)
 - refus      : l'assistant refuse-t-il quand il faut, et seulement quand il faut ?
 - fidélité   : chaque affirmation de la réponse est-elle soutenue par les sources ?
@@ -22,6 +24,7 @@ class Score:
     qid: str
     qtype: str
     retrieval_hit: bool | None  # None pour les questions hors corpus
+    context_recall: float | None
     fact_recall: float | None
     refusal_ok: bool
     faithful: bool | None  # None si refus (rien à juger)
@@ -44,6 +47,15 @@ def fact_recall(answer_text: str, facts: list[str]) -> float:
 
 def retrieval_hit(answer: Answer, expected_sources: list[str]) -> bool:
     return any(hit["source_id"] in expected_sources for hit in answer.retrieved)
+
+
+def context_recall(answer: Answer, facts: list[str]) -> float:
+    """Les faits attendus sont-ils dans les morceaux envoyés au modèle ?
+
+    Si un fait manque ici, le modèle ne pouvait pas le donner : c'est la recherche
+    qu'il faut améliorer, pas le prompt.
+    """
+    return fact_recall("\n".join(hit["text"] for hit in answer.retrieved), facts)
 
 
 JUDGE_PROMPT = """Tu es un vérificateur strict. On te donne des SOURCES et une RÉPONSE.
@@ -80,6 +92,7 @@ def score(question: dict, answer: Answer, judge=None) -> Score:
         qid=question["id"],
         qtype=question["type"],
         retrieval_hit=None if out_of_corpus else retrieval_hit(answer, question["sources"]),
+        context_recall=None if out_of_corpus else context_recall(answer, question["faits"]),
         fact_recall=None if out_of_corpus else fact_recall(answer.text, question["faits"]),
         refusal_ok=answer.refused if out_of_corpus else not answer.refused,
         faithful=faithful,
@@ -95,6 +108,7 @@ def summarize(scores: list[Score]) -> dict:
     return {
         "questions": len(scores),
         "recherche_hit@5": mean(s.retrieval_hit for s in scores),
+        "faits_dans_contexte": mean(s.context_recall for s in scores),
         "faits_trouves": mean(s.fact_recall for s in scores),
         "refus_corrects": mean(s.refusal_ok for s in scores),
         "fidelite": mean(s.faithful for s in scores),

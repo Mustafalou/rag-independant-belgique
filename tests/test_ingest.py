@@ -39,6 +39,14 @@ def test_extract_ne_duplique_pas_les_listes_imbriquees():
     assert taux == ["- 20,50 % jusqu'au premier plafond", "- détail imbriqué"]
 
 
+def test_extract_ignore_l_aide_du_cms():
+    html = """<main><h1>Entreprise individuelle</h1><p>Texte utile.</p>
+    <p class="bds-input__labelhelp">[CUSTOM STYLING ADDED]</p>
+    <ul class="bds-input__labelhelp"><li>.buttonstyle for links</li></ul></main>"""
+    texte = "\n".join(s.text for s in extract(html).sections)
+    assert texte == "Texte utile."
+
+
 def test_chunk_respecte_la_taille_et_le_chevauchement():
     paragraphs = [" ".join(f"mot{i}" for i in range(start, start + 100)) for start in (0, 100, 200)]
     doc = Document(title="Page", sections=[Section(heading="Partie", paragraphs=paragraphs)])

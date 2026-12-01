@@ -1,4 +1,4 @@
-from rag_be.evaluation import fact_recall, normalize, score, summarize
+from rag_be.evaluation import context_recall, fact_recall, normalize, score, summarize
 from rag_be.generation import Answer
 
 HITS = [{"source_id": "inasti-plci", "chunk_id": "inasti-plci-001", "url": "u", "text": "t"}]
@@ -12,6 +12,13 @@ def test_normalize_ignore_separateurs_et_espaces():
 def test_fact_recall_compte_les_faits_presents():
     assert fact_recall("Vous payez 8,5 % ou 9,58%.", ["8,5 %", "9,58 %"]) == 1.0
     assert fact_recall("Vous payez 8,5 %.", ["8,5 %", "9,58 %"]) == 0.5
+
+
+def test_context_recall_cherche_les_faits_dans_les_morceaux():
+    hits = [{"text": "Le taux est de 8,5 %."}, {"text": "Autre passage."}]
+    a = Answer(question="?", text="", refused=True, retrieved=hits)
+    assert context_recall(a, ["8,5 %"]) == 1.0
+    assert context_recall(a, ["8,5 %", "9,58 %"]) == 0.5
 
 
 def test_score_question_factuelle():

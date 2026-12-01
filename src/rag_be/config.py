@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # Azure AI Search. Ex. https://srch-ragbe-may.search.windows.net
     search_endpoint: str = ""
     search_index: str = "independant-fr"
+    # Nombre de voisins cherchés par la recherche vectorielle avant la fusion hybride
+    search_knn: int = 5
 
 
 @lru_cache

@@ -20,6 +20,9 @@ SKIP_SECTIONS = {
     "informations connexes",
 }
 NOISE = ["script", "style", "nav", "aside", "form", "button", "noscript"]
+# Aide interne du CMS de business.belgium.be, publiée par erreur dans la page
+# (« [CUSTOM STYLING ADDED] Available styles: ... »). Ce n'est pas du contenu.
+NOISE_CLASSES = ["bds-input__labelhelp"]
 
 
 @dataclass
@@ -56,6 +59,8 @@ def extract(html: str) -> Document:
     soup = BeautifulSoup(html, "html.parser")
     root = soup.find("main") or soup.body or soup
     for tag in root.find_all(NOISE):
+        tag.decompose()
+    for tag in root.find_all(class_=NOISE_CLASSES):
         tag.decompose()
 
     h1 = root.find("h1")

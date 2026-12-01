@@ -1,2 +1,5 @@
-date,label,questions,recherche_hit@5,faits_trouves,refus_corrects,fidelite
-20261201-1508,base,30,1.0,0.962,1.0,0.923
+date,label,questions,recherche_hit@5,faits_dans_contexte,faits_trouves,refus_corrects,fidelite
+20261201-1508,base,30,1.0,,0.962,1.0,0.923
+20261201-1558,prompt-v2,30,1.0,,0.962,1.0,0.923
+20261201-1600,knn50,30,0.962,,0.949,0.933,0.923
+20261201-1610,nettoyage,30,1.0,0.962,0.962,1.0,0.962

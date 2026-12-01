@@ -61,17 +61,25 @@ def build_index(name: str, dimensions: int) -> SearchIndex:
 
 
 def hybrid_search(
-    client: SearchClient, question: str, question_vector: list[float], top: int = 5
+    client: SearchClient,
+    question: str,
+    question_vector: list[float],
+    top: int = 5,
+    knn: int | None = None,
 ) -> list[dict]:
     """Recherche hybride : mots-clés ET sens, combinés par Azure (fusion RRF).
 
     Les mots-clés trouvent les termes exacts (« article 37 », « PLCI »),
     les vecteurs trouvent les passages qui disent la même chose autrement.
+    `knn` : nombre de voisins vectoriels considérés avant la fusion (plus large que `top`
+    pour que la fusion ait plus de candidats parmi lesquels choisir).
     """
     results = client.search(
         search_text=question,
         vector_queries=[
-            VectorizedQuery(vector=question_vector, k_nearest_neighbors=top, fields="embedding")
+            VectorizedQuery(
+                vector=question_vector, k_nearest_neighbors=knn or top, fields="embedding"
+            )
         ],
         select=["chunk_id", "source_id", "url", "title", "section", "text"],
         top=top,

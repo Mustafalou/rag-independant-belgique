@@ -66,12 +66,18 @@ def main() -> None:
 
     summary = {"date": stamp, "label": args.label, **summarize(scores)}
     summary_path = RESULTS / "summary.csv"
-    new_file = not summary_path.exists()
-    with summary_path.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(summary))
-        if new_file:
-            writer.writeheader()
-        writer.writerow(summary)
+    # On réécrit tout le fichier : si une nouvelle mesure apparaît, les anciennes
+    # lignes gardent une case vide dans la nouvelle colonne.
+    rows = []
+    if summary_path.exists():
+        with summary_path.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    rows.append(summary)
+    fieldnames = list(summary) + [k for k in rows[0] if k not in summary]
+    with summary_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, restval="")
+        writer.writeheader()
+        writer.writerows(rows)
 
     print("\n" + "\n".join(f"{k:>18} : {v}" for k, v in summary.items()))
     print(f"\nDétail : {detail_path}")

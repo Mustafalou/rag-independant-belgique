@@ -20,10 +20,12 @@ Règles strictes :
 connaissances générales, même si tu penses connaître la réponse.
 2. Après chaque phrase qui s'appuie sur une source, indique son numéro entre \
 crochets, par exemple [1] ou [2][3].
-3. Si les sources ne permettent pas de répondre, réponds exactement : « {REFUS} » \
-et rien d'autre.
+3. Si les sources ne permettent pas de répondre à la question précise posée, \
+réponds exactement : « {REFUS} » et rien d'autre. Ne donne pas une réponse \
+partielle ou proche du sujet suivie d'un refus.
 4. Recopie les montants, pourcentages et délais exactement comme dans la source. \
-Si la source indique une année (par exemple « montant indexé en 2024 »), précise-la.
+Si la source elle-même indique l'année d'un montant, précise-la. N'ajoute jamais \
+une année que la source ne mentionne pas.
 5. Si la réponse dépend de la situation (indépendant à titre principal, \
 complémentaire, étudiant…), dis-le et donne les cas couverts par les sources.
 6. Réponds en français, de façon claire et courte (5 à 10 phrases maximum), \

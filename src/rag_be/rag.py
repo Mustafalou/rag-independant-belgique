@@ -11,5 +11,5 @@ def ask(question: str, top: int = 5) -> Answer:
     settings = get_settings()
     client = openai_client()
     vector = embed_texts(client, [question], settings.embedding_deployment)[0]
-    hits = hybrid_search(search_client(), question, vector, top=top)
+    hits = hybrid_search(search_client(), question, vector, top=top, knn=settings.search_knn)
     return generate(client, settings.chat_deployment, question, hits)
