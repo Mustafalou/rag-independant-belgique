@@ -1,0 +1,186 @@
+# Jeu d'évaluation de l'assistant.
+#
+# Chaque question indique :
+#   type             factuelle | familiere | hors_corpus
+#   sources          pages (id de data/sources.csv) qui contiennent la réponse
+#   faits            mots ou chiffres qui doivent apparaître dans une bonne réponse,
+#                    recopiés tels quels depuis la page (la vérité = le document officiel)
+# Pour hors_corpus : la réponse n'est pas dans nos documents, l'assistant doit refuser.
+#
+# À relire par Mustafa : la question sonne-t-elle naturelle ? le fait est-il bien sur la page ?
+
+- id: q01
+  type: factuelle
+  question: Combien de cotisations sociales paie un indépendant à titre principal ?
+  sources: [inasti-combien-cotisations]
+  faits: ["20,50 %", "75.024,54"]
+
+- id: q02
+  type: factuelle
+  question: Sur quel revenu minimum est calculée la cotisation minimale d'un indépendant à titre principal ?
+  sources: [inasti-combien-cotisations]
+  faits: ["17.374,08"]
+
+- id: q03
+  type: factuelle
+  question: Pourquoi est-ce que je paie d'abord des cotisations provisoires ?
+  sources: [inasti-combien-cotisations]
+  faits: ["trois ans"]
+
+- id: q04
+  type: factuelle
+  question: Quand dois-je m'affilier à une caisse d'assurances sociales ?
+  sources: [inasti-affiliation-caisse, inasti-obligations, secu-etudiant-independant]
+  faits: ["avant le début"]
+
+- id: q05
+  type: factuelle
+  question: Que se passe-t-il si je ne m'affilie pas à une caisse d'assurances sociales ?
+  sources: [inasti-affiliation-caisse]
+  faits: ["500", "2.000", "Caisse nationale auxiliaire"]
+
+- id: q06
+  type: factuelle
+  question: Est-ce que je peux changer de caisse d'assurances sociales ?
+  sources: [inasti-affiliation-caisse]
+  faits: ["1er janvier", "4 ans"]
+
+- id: q07
+  type: factuelle
+  question: Quels avantages a un primostarter sur ses cotisations sociales ?
+  sources: [inasti-primostarter]
+  faits: ["quatre premiers trimestres"]
+
+- id: q08
+  type: factuelle
+  question: C'est quoi l'assimilation à une activité complémentaire (article 37) et jusqu'à quel revenu ?
+  sources: [inasti-article-37]
+  faits: ["9.101,26"]
+
+- id: q09
+  type: factuelle
+  question: Dans quelles situations peut-on demander le droit passerelle ?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["faillite"]
+
+- id: q10
+  type: factuelle
+  question: Quel est le montant mensuel du droit passerelle ?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["1.704,40", "2.128,11"]
+
+- id: q11
+  type: factuelle
+  question: Pendant combien de temps peut-on bénéficier du droit passerelle ?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["12 mois"]
+
+- id: q12
+  type: factuelle
+  question: Dans quel délai faut-il demander le droit passerelle ?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["deuxième trimestre"]
+
+- id: q13
+  type: factuelle
+  question: Qu'est-ce que la PLCI et combien coûte-t-elle ?
+  sources: [inasti-plci]
+  faits: ["8,5 %", "9,58 %"]
+
+- id: q14
+  type: factuelle
+  question: Combien de cotisations paie un pensionné qui continue une activité d'indépendant ?
+  sources: [inasti-pensionne-actif]
+  faits: ["3.844,32", "14,7 %"]
+
+- id: q15
+  type: factuelle
+  question: Dans quel délai dois-je déclarer mon incapacité de travail à ma mutualité ?
+  sources: [inami-declarer-incapacite, inasti-indemnites-incapacite]
+  faits: ["7 jours"]
+
+- id: q16
+  type: factuelle
+  question: Combien touche par jour un indépendant isolé en incapacité de travail ?
+  sources: [inasti-indemnites-incapacite]
+  faits: ["65,56"]
+
+- id: q17
+  type: factuelle
+  question: Quelles conditions faut-il remplir pour toucher une indemnité d'incapacité de travail ?
+  sources: [inasti-indemnites-incapacite, inami-declarer-incapacite]
+  faits: ["6 mois"]
+
+- id: q18
+  type: factuelle
+  question: Est-ce que je peux être dispensé de cotisations sociales quand je suis malade longtemps ?
+  sources: [inasti-malade-cotisations]
+  faits: ["90 jours"]
+
+- id: q19
+  type: factuelle
+  question: Combien coûte l'inscription d'une entreprise individuelle à la Banque-Carrefour des Entreprises ?
+  sources: [business-entreprise-individuelle]
+  faits: ["111,5"]
+
+- id: q20
+  type: factuelle
+  question: Dois-je être assujetti à la TVA si mon chiffre d'affaires est inférieur à 25 000 euros ?
+  sources: [business-entreprise-individuelle]
+  faits: ["25 000"]
+
+- id: q21
+  type: factuelle
+  question: Quelles sont les conditions pour avoir le statut d'étudiant-indépendant ?
+  sources: [secu-etudiant-independant]
+  faits: ["18", "25", "27 crédits"]
+
+- id: q22
+  type: factuelle
+  question: À partir de quand la facture électronique est-elle obligatoire entre entreprises en Belgique ?
+  sources: [einvoice-b2b]
+  faits: ["2026"]
+
+# Questions formulées comme les gens parlent (fautes, langage oral)
+
+- id: q23
+  type: familiere
+  question: je tombe malade, je dois prévenir qui et en combien de temps ?
+  sources: [inami-declarer-incapacite, inasti-indemnites-incapacite]
+  faits: ["mutualité", "7 jours"]
+
+- id: q24
+  type: familiere
+  question: ça coûte combien d'ouvrir sa propre boite ?
+  sources: [business-entreprise-individuelle, business-guichet-entreprises]
+  faits: ["111,5"]
+
+- id: q25
+  type: familiere
+  question: jai fait faillite est ce que jai droit a quelque chose
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["droit passerelle"]
+
+- id: q26
+  type: familiere
+  question: je suis étudiant et je fais des sites web à côté, je dois payer des cotisations ?
+  sources: [secu-etudiant-independant]
+  faits: ["8.430,73"]
+
+# Questions dont la réponse n'est PAS dans nos documents : l'assistant doit refuser
+
+- id: q27
+  type: hors_corpus
+  question: Quel est le meilleur restaurant de Bruxelles ?
+
+- id: q28
+  type: hors_corpus
+  question: Comment calculer mon impôt des personnes physiques en tant qu'indépendant ?
+
+- id: q29
+  type: hors_corpus
+  question: Quel est le montant de l'allocation de maternité pour une indépendante ?
+
+- id: q30
+  type: hors_corpus
+  question: Quel taux de TVA dois-je appliquer sur mes services de création de sites web ?
