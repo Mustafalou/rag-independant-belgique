@@ -1,6 +1,15 @@
 from types import SimpleNamespace
 
-from rag_be.generation import REFUS, build_messages, cited_numbers, generate, is_refusal
+from rag_be.generation import (
+    REFUS,
+    REFUS_EN,
+    REFUS_NL,
+    build_messages,
+    cited_numbers,
+    generate,
+    is_refusal,
+    prepare_question,
+)
 
 HITS = [
     {"chunk_id": "a-000", "url": "https://a.be", "title": "A", "section": "S1", "text": "Texte A"},
@@ -46,3 +55,35 @@ def test_generate_detecte_le_refus():
 def test_generate_refuse_sans_appeler_le_modele_si_aucun_resultat():
     answer = generate(None, "modele", "Q ?", [])
     assert answer.refused
+
+
+def test_prompt_anglais_demande_une_reponse_en_anglais():
+    system = build_messages("Q?", HITS, lang="en")[0]["content"]
+    assert "Réponds en anglais" in system
+    assert REFUS_EN in system
+
+
+def test_generate_detecte_le_refus_en_anglais():
+    answer = generate(fake_client(REFUS_EN), "modele", "Q?", HITS, lang="en")
+    assert answer.refused and answer.lang == "en"
+    assert generate(None, "modele", "Q?", [], lang="en").text == REFUS_EN
+
+
+def test_prepare_question_detecte_la_langue_et_traduit():
+    reply = '{"langue": "en", "francais": "Qu\'est-ce que le droit passerelle ?"}'
+    lang, fr = prepare_question(fake_client(reply), "m", "What is the bridging right?", "fr")
+    assert (lang, fr) == ("en", "Qu'est-ce que le droit passerelle ?")
+
+
+def test_prepare_question_garde_la_langue_de_la_page_si_doute():
+    lang, fr = prepare_question(
+        fake_client('{"langue": "inconnue", "francais": ""}'), "m", "TVA ?", "nl"
+    )
+    assert (lang, fr) == ("nl", "TVA ?")
+    lang, _ = prepare_question(fake_client("pas du json"), "m", "TVA ?", "en")
+    assert lang == "en"
+
+
+def test_refus_en_neerlandais():
+    assert "Réponds en néerlandais" in build_messages("V?", HITS, lang="nl")[0]["content"]
+    assert generate(fake_client(REFUS_NL), "modele", "V?", HITS, lang="nl").refused

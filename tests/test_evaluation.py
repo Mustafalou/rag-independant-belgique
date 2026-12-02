@@ -1,4 +1,11 @@
-from rag_be.evaluation import context_recall, fact_recall, normalize, score, summarize
+from rag_be.evaluation import (
+    context_recall,
+    fact_recall,
+    normalize,
+    retrieval_hit,
+    score,
+    summarize,
+)
 from rag_be.generation import Answer
 
 HITS = [{"source_id": "inasti-plci", "chunk_id": "inasti-plci-001", "url": "u", "text": "t"}]
@@ -46,3 +53,9 @@ def test_summarize_ignore_les_valeurs_absentes():
     assert summary["recherche_hit@5"] == 1.0
     assert summary["refus_corrects"] == 1.0
     assert summary["fidelite"] is None
+
+
+def test_la_page_neerlandaise_compte_comme_la_meme_source():
+    answer = Answer("V?", "R", False, [], [{"source_id": "inasti-plci-nl", "text": ""}])
+    assert retrieval_hit(answer, ["inasti-plci"])
+    assert not retrieval_hit(answer, ["inasti-primostarter"])

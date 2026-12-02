@@ -29,6 +29,7 @@ class Score:
     refusal_ok: bool
     faithful: bool | None  # None si refus (rien à juger)
     unsupported: list[str]
+    lang_ok: bool = True  # réponse dans la langue de la question
 
 
 def normalize(text: str) -> str:
@@ -45,8 +46,13 @@ def fact_recall(answer_text: str, facts: list[str]) -> float:
     return sum(1 for f in facts if normalize(f) in norm) / len(facts)
 
 
+def same_page(source_id: str) -> str:
+    """La version néerlandaise d'une page (id terminé par -nl) compte comme la même page."""
+    return source_id.removesuffix("-nl")
+
+
 def retrieval_hit(answer: Answer, expected_sources: list[str]) -> bool:
-    return any(hit["source_id"] in expected_sources for hit in answer.retrieved)
+    return any(same_page(hit["source_id"]) in expected_sources for hit in answer.retrieved)
 
 
 def context_recall(answer: Answer, facts: list[str]) -> float:
@@ -93,10 +99,15 @@ def score(question: dict, answer: Answer, judge=None) -> Score:
         qtype=question["type"],
         retrieval_hit=None if out_of_corpus else retrieval_hit(answer, question["sources"]),
         context_recall=None if out_of_corpus else context_recall(answer, question["faits"]),
-        fact_recall=None if out_of_corpus else fact_recall(answer.text, question["faits"]),
+        # Hors français, les mots et parfois les chiffres changent (20,50 % -> 20.50%) :
+        # on ne compare pas le texte de la réponse, seulement le contexte.
+        fact_recall=None
+        if out_of_corpus or question.get("langue", "fr") == "en"
+        else fact_recall(answer.text, question["faits"]),
         refusal_ok=answer.refused if out_of_corpus else not answer.refused,
         faithful=faithful,
         unsupported=unsupported,
+        lang_ok=answer.lang == question.get("langue", "fr"),
     )
 
 
@@ -112,4 +123,5 @@ def summarize(scores: list[Score]) -> dict:
         "faits_trouves": mean(s.fact_recall for s in scores),
         "refus_corrects": mean(s.refusal_ok for s in scores),
         "fidelite": mean(s.faithful for s in scores),
+        "bonne_langue": mean(s.lang_ok for s in scores),
     }

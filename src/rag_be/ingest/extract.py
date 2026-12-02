@@ -18,6 +18,13 @@ SKIP_SECTIONS = {
     "plus d'informations",
     "related information",
     "informations connexes",
+    # mêmes rubriques sur les pages en néerlandais
+    "op deze pagina :",
+    "op deze pagina",
+    "contact",
+    "contacten",
+    "meer informatie",
+    "gerelateerde informatie",
 }
 NOISE = ["script", "style", "nav", "aside", "form", "button", "noscript"]
 # Aide interne du CMS de business.belgium.be, publiée par erreur dans la page

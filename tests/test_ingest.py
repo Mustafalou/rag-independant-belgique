@@ -73,3 +73,18 @@ def test_chunk_respecte_la_taille_et_le_chevauchement():
     # Aucun mot du texte d'origine n'est perdu.
     vus = {m for mots in corps for m in mots}
     assert {f"mot{i}" for i in range(300)} <= vus
+
+
+def test_extract_ignore_les_rubriques_neerlandaises():
+    html = """<main><h1>Bijdragen</h1><p>Inleiding.</p>
+    <h2>Op deze pagina :</h2><ul><li>Tarief</li></ul>
+    <h2>Tarief</h2><p>20,50 %</p>
+    <h2>Meer informatie</h2><p>Link</p></main>"""
+    doc = extract(html)
+    assert [s.heading for s in doc.sections] == ["Bijdragen", "Tarief"]
+
+
+def test_chunk_garde_la_langue_de_la_page():
+    doc = Document(title="Bijdragen", sections=[Section("Bijdragen", ["Tekst."])])
+    chunks = chunk_document(doc, "x-nl", "https://example.be/nl", langue="nl")
+    assert chunks[0].langue == "nl"

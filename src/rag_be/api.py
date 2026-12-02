@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -26,6 +26,7 @@ app = FastAPI(title="Assistant statut d'indépendant (démo RAG)", version=__ver
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3)
+    lang: Literal["fr", "en", "nl"] = "fr"
 
 
 class Source(BaseModel):
@@ -37,6 +38,7 @@ class Source(BaseModel):
 
 class AskResponse(BaseModel):
     answer: str
+    lang: str  # langue de la réponse (celle de la question, ou celle de la page si doute)
     refused: bool
     sources: list[Source]
     remaining: int
@@ -91,7 +93,7 @@ def ask_route(
     body: AskRequest,
     request: Request,
     limiter: Annotated[DailyLimiter, Depends(get_limiter)],
-    asker: Annotated[Callable[[str], Answer], Depends(get_asker)],
+    asker: Annotated[Callable[..., Answer], Depends(get_asker)],
 ) -> AskResponse:
     question = body.question.strip()
     if len(question) > get_settings().question_max_chars:
@@ -110,7 +112,7 @@ def ask_route(
 
     start = time.perf_counter()
     try:
-        answer = asker(question)
+        answer = asker(question, lang=body.lang)
     except Exception:
         # On garde le détail dans les journaux, pas dans la réponse au visiteur.
         log.exception("Échec de la réponse")
@@ -119,6 +121,8 @@ def ask_route(
 
     log_event(
         "ask",
+        page_lang=body.lang,
+        lang=answer.lang,
         question=question,
         answer=answer.text,
         refused=answer.refused,
@@ -128,6 +132,7 @@ def ask_route(
 
     return AskResponse(
         answer=answer.text,
+        lang=answer.lang,
         refused=answer.refused,
         sources=[
             Source(n=s["n"], title=s["title"], section=s["section"], url=s["url"])

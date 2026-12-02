@@ -22,6 +22,7 @@ class Chunk:
     title: str
     section: str
     text: str
+    langue: str = "fr"  # langue de la page : fr, nl ou en
 
     @property
     def n_words(self) -> int:
@@ -56,7 +57,12 @@ def _split_paragraphs(paragraphs: list[str], max_words: int, overlap_words: int)
 
 
 def chunk_document(
-    doc: Document, source_id: str, url: str, max_words: int = 300, overlap_words: int = 50
+    doc: Document,
+    source_id: str,
+    url: str,
+    max_words: int = 300,
+    overlap_words: int = 50,
+    langue: str = "fr",
 ) -> list[Chunk]:
     chunks = []
     for section in doc.sections:
@@ -70,6 +76,7 @@ def chunk_document(
                     title=doc.title,
                     section=section.heading,
                     text=f"{context}\n{piece}",
+                    langue=langue,
                 )
             )
     return chunks

@@ -4,7 +4,7 @@
 
 Assistant IA qui répond aux questions sur le statut d'indépendant en Belgique, uniquement
 à partir de 20 pages publiques officielles (INASTI, INAMI, SPF Économie, Sécurité sociale),
-avec les sources citées. S'il ne trouve pas la réponse dans ces documents, il le dit.
+en français et en néerlandais, avec les sources citées. S'il ne trouve pas la réponse dans ces documents, il le dit.
 
 Projet personnel d'apprentissage et de démonstration : un RAG (Retrieval-Augmented Generation)
 écrit à la main, sans framework, déployé sur Azure.
@@ -16,8 +16,8 @@ Projet personnel d'apprentissage et de démonstration : un RAG (Retrieval-Augmen
 ```mermaid
 flowchart LR
     subgraph Préparation["Préparation (une fois, sur un PC)"]
-        A[20 pages officielles] --> B[Extraction du texte<br/>tableaux, menus retirés]
-        B --> C[155 morceaux<br/>300 mots max]
+        A[20 pages officielles<br/>en FR et en NL] --> B[Extraction du texte<br/>tableaux, menus retirés]
+        B --> C[Morceaux<br/>300 mots max]
         C --> D[Embeddings<br/>text-embedding-3-small]
         D --> E[(Azure AI Search<br/>index hybride)]
     end
@@ -33,11 +33,18 @@ flowchart LR
   la recherche par vecteurs trouve les questions formulées autrement (« j'ai fait faillite »).
 - **Génération encadrée** : le modèle ne voit que les 5 passages trouvés, doit citer
   chaque passage utilisé et refuser si la réponse n'y est pas.
+- **Trois langues** : français, néerlandais et anglais. La langue de la question est
+  détectée automatiquement (celle de la page sert seulement en cas de doute), et la réponse
+  est rédigée dans cette langue. Une question en néerlandais est cherchée telle quelle dans
+  les pages officielles en néerlandais (champ `text_nl`, analyseur néerlandais). Une question
+  dans une autre langue est traduite en français et cherchée dans les pages en français ;
+  la réponse garde alors le terme officiel français entre parenthèses.
 
 ## Évaluation
 
-30 questions de test (`eval/questions.yaml`) : 22 factuelles, 4 en langage familier,
-4 hors sujet. Résultat de la version en ligne :
+30 questions de test en français (`eval/questions.yaml`) : 22 factuelles, 4 en langage
+familier, 4 hors sujet, plus 11 questions en anglais et en néerlandais.
+Résultat sur les 30 questions en français :
 
 | Mesure | Score | Ce qu'elle vérifie |
 | --- | --- | --- |
@@ -108,7 +115,7 @@ eval/            questions de test et résultats
 
 ## Limites connues
 
-- 20 pages seulement : pas encore la mutualité, la TVA en détail ni les obligations comptables.
+- 20 sujets seulement : pas encore la mutualité, la TVA en détail ni les obligations comptables.
 - Les compteurs de limite sont en mémoire (une seule copie de l'app).
 - Les documents ne sont pas mis à jour automatiquement.
 

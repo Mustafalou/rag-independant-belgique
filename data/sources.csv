@@ -1,21 +1,41 @@
-id,theme,organisme,url
-inasti-qui-est-independant,statut,INASTI,https://www.inasti.be/fr/qui-est-independant
-inasti-obligations,statut,INASTI,https://www.inasti.be/fr/obligations-legales-pour-les-independants
-inasti-affiliation-caisse,affiliation,INASTI,https://www.inasti.be/fr/faq/saffilier-une-caisse-dassurances-sociales
-inasti-combien-cotisations,cotisations,INASTI,https://www.inasti.be/fr/faq/combien-de-cotisations-sociales-dois-je-payer
-inasti-primostarter,cotisations,INASTI,https://www.inasti.be/fr/primostarter
-inasti-article-37,cotisations,INASTI,https://www.inasti.be/fr/faq/regime-de-cotisations-avantageux-assimilation-activite-titre-complementaire-article-37
-inasti-malade-cotisations,cotisations,INASTI,https://www.inasti.be/fr/faq/que-se-passe-t-il-avec-mes-cotisations-sociales-lorsque-je-suis-malade
-inasti-difficultes-droit-passerelle,droit-passerelle,INASTI,https://www.inasti.be/fr/faq/je-suis-oblige-dinterrompre-mon-activite-ou-de-larreter-cause-de-difficultes-economiques-et
-inasti-plci,pension,INASTI,https://www.inasti.be/fr/faq/la-pension-libre-complementaire-pour-les-independants-plci-cest-quoi
-inasti-pensionne-actif,pension,INASTI,https://www.inasti.be/fr/pensionne-actif-en-tant-quindependant
-inasti-indemnites-incapacite,maladie,INASTI,https://www.inasti.be/fr/faq/droit-aux-indemnites-en-tant-quindependant-en-incapacite-de-travail
-inami-incapacite-independants,maladie,INAMI,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants
-inami-declarer-incapacite,maladie,INAMI,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants/declarer-son-incapacite-de-travail
-inami-calculer-indemnite,maladie,INAMI,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants/calculer-votre-indemnite
-inami-travail-autorise,maladie,INAMI,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants/travail-autorise
-business-entreprise-individuelle,creation,SPF Economie,https://business.belgium.be/fr/creer-votre-entreprise/enregistrer-votre-entreprise/creer-une-entreprise-individuelle
-business-guichet-entreprises,creation,SPF Economie,https://business.belgium.be/fr/assistance/find-support/le-guichet-dentreprises-votre-point-de-depart-pour-un-demarrage-en-douceur
-secu-etudiant-independant,statut,SPF Securite sociale,https://socialsecurity.belgium.be/fr/elaboration-de-la-politique-sociale/independants/statut-etudiant-independant-faq
-einvoice-b2b,facturation,SPF Finances,https://einvoice.belgium.be/en/FAQ/general-questions-b2b
-einvoice-general,facturation,SPF Finances,https://einvoice.belgium.be/en/FAQ/general-questions-electronic-facturation
+id,theme,organisme,langue,url
+inasti-qui-est-independant,statut,INASTI,fr,https://www.inasti.be/fr/qui-est-independant
+inasti-obligations,statut,INASTI,fr,https://www.inasti.be/fr/obligations-legales-pour-les-independants
+inasti-affiliation-caisse,affiliation,INASTI,fr,https://www.inasti.be/fr/faq/saffilier-une-caisse-dassurances-sociales
+inasti-combien-cotisations,cotisations,INASTI,fr,https://www.inasti.be/fr/faq/combien-de-cotisations-sociales-dois-je-payer
+inasti-primostarter,cotisations,INASTI,fr,https://www.inasti.be/fr/primostarter
+inasti-article-37,cotisations,INASTI,fr,https://www.inasti.be/fr/faq/regime-de-cotisations-avantageux-assimilation-activite-titre-complementaire-article-37
+inasti-malade-cotisations,cotisations,INASTI,fr,https://www.inasti.be/fr/faq/que-se-passe-t-il-avec-mes-cotisations-sociales-lorsque-je-suis-malade
+inasti-difficultes-droit-passerelle,droit-passerelle,INASTI,fr,https://www.inasti.be/fr/faq/je-suis-oblige-dinterrompre-mon-activite-ou-de-larreter-cause-de-difficultes-economiques-et
+inasti-plci,pension,INASTI,fr,https://www.inasti.be/fr/faq/la-pension-libre-complementaire-pour-les-independants-plci-cest-quoi
+inasti-pensionne-actif,pension,INASTI,fr,https://www.inasti.be/fr/pensionne-actif-en-tant-quindependant
+inasti-indemnites-incapacite,maladie,INASTI,fr,https://www.inasti.be/fr/faq/droit-aux-indemnites-en-tant-quindependant-en-incapacite-de-travail
+inami-incapacite-independants,maladie,INAMI,fr,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants
+inami-declarer-incapacite,maladie,INAMI,fr,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants/declarer-son-incapacite-de-travail
+inami-calculer-indemnite,maladie,INAMI,fr,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants/calculer-votre-indemnite
+inami-travail-autorise,maladie,INAMI,fr,https://www.inami.fgov.be/fr/themes/incapacite-de-travail/independants/travail-autorise
+business-entreprise-individuelle,creation,SPF Economie,fr,https://business.belgium.be/fr/creer-votre-entreprise/enregistrer-votre-entreprise/creer-une-entreprise-individuelle
+business-guichet-entreprises,creation,SPF Economie,fr,https://business.belgium.be/fr/assistance/find-support/le-guichet-dentreprises-votre-point-de-depart-pour-un-demarrage-en-douceur
+secu-etudiant-independant,statut,SPF Securite sociale,fr,https://socialsecurity.belgium.be/fr/elaboration-de-la-politique-sociale/independants/statut-etudiant-independant-faq
+einvoice-b2b,facturation,SPF Finances,en,https://einvoice.belgium.be/en/FAQ/general-questions-b2b
+einvoice-general,facturation,SPF Finances,en,https://einvoice.belgium.be/en/FAQ/general-questions-electronic-facturation
+inasti-qui-est-independant-nl,statut,INASTI,nl,https://www.inasti.be/nl/wie-zelfstandige
+inasti-obligations-nl,statut,INASTI,nl,https://www.inasti.be/nl/wettelijke-verplichtingen-van-zelfstandigen
+inasti-affiliation-caisse-nl,affiliation,INASTI,nl,https://www.inasti.be/nl/faq/aansluiten-bij-een-socialeverzekeringsfonds-0
+inasti-combien-cotisations-nl,cotisations,INASTI,nl,https://www.inasti.be/nl/faq/hoeveel-sociale-bijdragen-moet-ik-betalen
+inasti-primostarter-nl,cotisations,INASTI,nl,https://www.inasti.be/nl/primostarter
+inasti-article-37-nl,cotisations,INASTI,nl,https://www.inasti.be/nl/faq/voordelige-bijdrageregeling-gelijkstelling-met-bijberoep-artikel-37
+inasti-malade-cotisations-nl,cotisations,INASTI,nl,https://www.inasti.be/nl/faq/wat-met-mijn-sociale-bijdragen-als-ik-ziek-ben
+inasti-difficultes-droit-passerelle-nl,droit-passerelle,INASTI,nl,https://www.inasti.be/nl/faq/ik-moet-mijn-zaak-noodgedwongen-onderbreken-stopzetten-door-economische-moeilijkheden-wat-nu
+inasti-plci-nl,pension,INASTI,nl,https://www.inasti.be/nl/faq/wat-het-vrij-aanvullend-pensioen-voor-zelfstandigen-vapz
+inasti-pensionne-actif-nl,pension,INASTI,nl,https://www.inasti.be/nl/gepensioneerde-actief-als-zelfstandige
+inasti-indemnites-incapacite-nl,maladie,INASTI,nl,https://www.inasti.be/nl/faq/recht-op-uitkering-als-arbeidsongeschikte-zelfstandige
+inami-incapacite-independants-nl,maladie,INAMI,nl,https://www.riziv.fgov.be/nl/thema-s/arbeidsongeschiktheid/zelfstandigen
+inami-declarer-incapacite-nl,maladie,INAMI,nl,https://www.riziv.fgov.be/nl/thema-s/arbeidsongeschiktheid/zelfstandigen/aangifte-en-erkenning
+inami-calculer-indemnite-nl,maladie,INAMI,nl,https://www.riziv.fgov.be/nl/thema-s/arbeidsongeschiktheid/zelfstandigen/vaststelling-van-uw-arbeidsongeschiktheidsuitkering
+inami-travail-autorise-nl,maladie,INAMI,nl,https://www.riziv.fgov.be/nl/thema-s/arbeidsongeschiktheid/zelfstandigen/toegelaten-werk
+business-entreprise-individuelle-nl,creation,SPF Economie,nl,https://business.belgium.be/nl/uw-bedrijf-oprichten/registreer-uw-onderneming/een-eenmanszaak-oprichten
+business-guichet-entreprises-nl,creation,SPF Economie,nl,https://business.belgium.be/nl/31
+secu-etudiant-independant-nl,statut,SPF Securite sociale,nl,https://socialsecurity.belgium.be/nl/sociaal-beleid-mee-vorm-geven/zelfstandigen/statuut-student-zelfstandige-faq
+einvoice-b2b-nl,facturation,SPF Finances,nl,https://einvoice.belgium.be/nl/FAQ/algemene-vragen-b2b
+einvoice-general-nl,facturation,SPF Finances,nl,https://einvoice.belgium.be/nl/FAQ/algemene-vragen-elektronische-facturatie

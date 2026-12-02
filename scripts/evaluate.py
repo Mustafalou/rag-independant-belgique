@@ -46,7 +46,7 @@ def main() -> None:
     scores = []
     with detail_path.open("w", encoding="utf-8") as f:
         for q in questions:
-            answer = ask(q["question"])
+            answer = ask(q["question"])  # page en français : la langue doit être détectée
             s = score(q, answer, judge)
             scores.append(s)
             f.write(

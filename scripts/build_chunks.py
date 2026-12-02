@@ -29,10 +29,13 @@ def main() -> None:
             continue
         html = (RAW_DIR / entry["file"]).read_text(encoding="utf-8", errors="replace")
         doc = extract(html)
-        chunks = chunk_document(doc, entry["id"], entry["url"], args.max_words, args.overlap)
+        langue = entry.get("langue") or "fr"
+        chunks = chunk_document(
+            doc, entry["id"], entry["url"], args.max_words, args.overlap, langue=langue
+        )
         all_chunks += chunks
         words = sum(c.n_words for c in chunks)
-        print(f"{len(chunks):3d} morceaux  {words:5d} mots  {entry['id']}")
+        print(f"{len(chunks):3d} morceaux  {words:5d} mots  {langue}  {entry['id']}")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8") as f:

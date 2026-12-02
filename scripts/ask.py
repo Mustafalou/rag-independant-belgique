@@ -2,6 +2,7 @@
 
 Usage :  python scripts/ask.py "Qu'est-ce que le droit passerelle ?"
          python scripts/ask.py --debug "..."   (affiche aussi les 5 morceaux envoyés)
+         python scripts/ask.py "What is the bridging right?"   (répond en anglais)
 """
 
 import argparse
@@ -13,9 +14,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("question", nargs="+")
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--lang", choices=["fr", "en", "nl"], default="fr", help="si doute")
     args = parser.parse_args()
 
-    answer = ask(" ".join(args.question))
+    answer = ask(" ".join(args.question), lang=args.lang)
     print(f"\n{answer.text}\n")
     if answer.refused:
         print("(refus : aucune source suffisante)")

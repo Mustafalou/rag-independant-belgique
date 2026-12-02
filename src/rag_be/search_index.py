@@ -1,5 +1,7 @@
 """Structure de l'index Azure AI Search et recherche hybride."""
 
+from dataclasses import dataclass
+
 from azure.search.documents import SearchClient
 from azure.search.documents.indexes.models import (
     HnswAlgorithmConfiguration,
@@ -22,6 +24,10 @@ def build_index(name: str, dimensions: int) -> SearchIndex:
 
     - `text` est cherchable par mots-clés, avec l'analyseur français de Microsoft
       (il sait que « cotisation » et « cotisations » sont le même mot) ;
+    - `text_nl` contient le même texte pour les pages en néerlandais (vide sinon),
+      avec l'analyseur néerlandais (« bijdrage » et « bijdragen ») ;
+    - `langue` permet de filtrer : chercher seulement dans les pages NL, ou seulement
+      dans les autres ;
     - `embedding` est cherchable par similarité de sens (recherche vectorielle) ;
     - les autres champs servent à citer la source dans la réponse.
     """
@@ -29,6 +35,7 @@ def build_index(name: str, dimensions: int) -> SearchIndex:
         SimpleField(name="chunk_id", type=SearchFieldDataType.String, key=True),
         SimpleField(name="source_id", type=SearchFieldDataType.String, filterable=True),
         SimpleField(name="url", type=SearchFieldDataType.String),
+        SimpleField(name="langue", type=SearchFieldDataType.String, filterable=True),
         SearchableField(
             name="title",
             type=SearchFieldDataType.String,
@@ -43,6 +50,11 @@ def build_index(name: str, dimensions: int) -> SearchIndex:
             name="text",
             type=SearchFieldDataType.String,
             analyzer_name=LexicalAnalyzerName.FR_MICROSOFT,
+        ),
+        SearchableField(
+            name="text_nl",
+            type=SearchFieldDataType.String,
+            analyzer_name=LexicalAnalyzerName.NL_MICROSOFT,
         ),
         SearchField(
             name="embedding",
@@ -66,6 +78,8 @@ def hybrid_search(
     question_vector: list[float],
     top: int = 5,
     knn: int | None = None,
+    filter: str | None = None,
+    search_fields: list[str] | None = None,
 ) -> list[dict]:
     """Recherche hybride : mots-clés ET sens, combinés par Azure (fusion RRF).
 
@@ -73,6 +87,7 @@ def hybrid_search(
     les vecteurs trouvent les passages qui disent la même chose autrement.
     `knn` : nombre de voisins vectoriels considérés avant la fusion (plus large que `top`
     pour que la fusion ait plus de candidats parmi lesquels choisir).
+    `filter` et `search_fields` : voir `search_plan`.
     """
     results = client.search(
         search_text=question,
@@ -81,7 +96,30 @@ def hybrid_search(
                 vector=question_vector, k_nearest_neighbors=knn or top, fields="embedding"
             )
         ],
-        select=["chunk_id", "source_id", "url", "title", "section", "text"],
+        select=["chunk_id", "source_id", "url", "title", "section", "text", "langue"],
+        filter=filter,
+        search_fields=search_fields,
         top=top,
     )
     return [{**r, "score": r["@search.score"]} for r in results]
+
+
+@dataclass
+class SearchPlan:
+    query: str
+    filter: str
+    search_fields: list[str] | None
+
+
+def search_plan(answer_lang: str, question: str, french: str) -> SearchPlan:
+    """Où chercher, selon la langue de la question.
+
+    - Question en néerlandais : on cherche la question telle quelle dans les pages
+      officielles en néerlandais. Pas de traduction, donc rien ne se perd.
+    - Toute autre langue : on cherche sa traduction française dans les autres pages.
+    Les vecteurs suivent le même filtre : on ne mélange jamais les deux versions
+    d'une même page, sinon les 5 places seraient prises par des doublons.
+    """
+    if answer_lang == "nl":
+        return SearchPlan(question, "langue eq 'nl'", ["text_nl"])
+    return SearchPlan(french, "langue ne 'nl'", None)

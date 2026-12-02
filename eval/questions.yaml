@@ -6,6 +6,11 @@
 #   faits            mots ou chiffres qui doivent apparaître dans une bonne réponse,
 #                    recopiés tels quels depuis la page (la vérité = le document officiel)
 # Pour hors_corpus : la réponse n'est pas dans nos documents, l'assistant doit refuser.
+#   langue           fr (par défaut), en ou nl : la langue attendue de la réponse (détectée
+#                    automatiquement). Hors français, les faits sont cherchés seulement dans
+#                    les passages trouvés. Pour nl, ces passages viennent des pages NL :
+#                    les faits sont donc écrits en néerlandais (la page NL d'une source
+#                    a le même id suivi de -nl et compte comme la même source).
 #
 # À relire par Mustafa : la question sonne-t-elle naturelle ? le fait est-il bien sur la page ?
 
@@ -184,3 +189,81 @@
 - id: q30
   type: hors_corpus
   question: Quel taux de TVA dois-je appliquer sur mes services de création de sites web ?
+
+# --- Questions en anglais et en néerlandais (traduites en français avant la recherche) ---
+
+- id: q31
+  type: factuelle
+  langue: en
+  question: How much social security contributions does a full-time self-employed person pay?
+  sources: [inasti-combien-cotisations]
+  faits: ["20,50 %"]
+
+- id: q32
+  type: factuelle
+  langue: en
+  question: What is the bridging right?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["difficultés économiques"]
+
+- id: q33
+  type: familiere
+  langue: en
+  question: i'm sick, who do i need to tell and how fast?
+  sources: [inami-declarer-incapacite]
+  faits: ["7 jours civils"]
+
+- id: q34
+  type: hors_corpus
+  langue: en
+  question: What is the best coworking space in Brussels?
+
+- id: q35
+  type: factuelle
+  langue: nl
+  question: Hoeveel sociale bijdragen betaalt een zelfstandige in hoofdberoep?
+  sources: [inasti-combien-cotisations]
+  faits: ["20,50 %"]
+
+- id: q36
+  type: factuelle
+  langue: nl
+  question: Wat is het overbruggingsrecht?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["economische moeilijkheden"]
+
+- id: q37
+  type: hors_corpus
+  langue: nl
+  question: Wat is het beste restaurant in Antwerpen?
+
+# Questions NL ajoutées avec les pages officielles en néerlandais.
+# Faits = chiffres, identiques sur les pages FR et NL. À vérifier sur les pages NL.
+
+- id: q38
+  type: factuelle
+  langue: nl
+  question: Hoeveel bedraagt het overbruggingsrecht per maand?
+  sources: [inasti-difficultes-droit-passerelle]
+  faits: ["1.704,40"]
+
+- id: q39
+  type: factuelle
+  langue: nl
+  question: Hoeveel krijgt een alleenstaande zelfstandige per dag als hij arbeidsongeschikt is?
+  sources: [inasti-indemnites-incapacite]
+  faits: ["65,56"]
+
+- id: q40
+  type: factuelle
+  langue: nl
+  question: Hoeveel kost de inschrijving van een eenmanszaak in de Kruispuntbank van Ondernemingen?
+  sources: [business-entreprise-individuelle]
+  faits: ["111,5"]
+
+- id: q41
+  type: familiere
+  langue: nl
+  question: ik ben student en ik maak websites naast mijn studies, moet ik bijdragen betalen?
+  sources: [secu-etudiant-independant]
+  faits: ["8.430,73"]

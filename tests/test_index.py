@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from rag_be.embeddings import embed_texts
-from rag_be.search_index import build_index
+from rag_be.search_index import build_index, search_plan
 
 
 class FakeEmbeddings:
@@ -31,3 +31,25 @@ def test_index_a_une_cle_et_un_champ_vectoriel():
     assert fields["chunk_id"].key
     assert fields["embedding"].vector_search_dimensions == 1536
     assert fields["text"].analyzer_name == "fr.microsoft"
+
+
+def test_index_a_un_champ_neerlandais_et_un_filtre_de_langue():
+    fields = {f.name: f for f in build_index("test", dimensions=1536).fields}
+    assert fields["text_nl"].analyzer_name == "nl.microsoft"
+    assert fields["langue"].filterable
+
+
+def test_question_neerlandaise_cherchee_telle_quelle_dans_les_pages_nl():
+    plan = search_plan(
+        "nl", "Wat is het overbruggingsrecht?", "Qu'est-ce que le droit passerelle ?"
+    )
+    assert plan.query == "Wat is het overbruggingsrecht?"
+    assert plan.filter == "langue eq 'nl'"
+    assert plan.search_fields == ["text_nl"]
+
+
+def test_autres_langues_cherchees_en_francais_hors_pages_nl():
+    plan = search_plan("en", "What is the bridging right?", "Qu'est-ce que le droit passerelle ?")
+    assert plan.query == "Qu'est-ce que le droit passerelle ?"
+    assert plan.filter == "langue ne 'nl'"
+    assert plan.search_fields is None
