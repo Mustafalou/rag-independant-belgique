@@ -1,6 +1,8 @@
 """API web de la démo : la page, la route /api/ask et la route de santé."""
 
+import json
 import logging
+import time
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -38,6 +40,16 @@ class AskResponse(BaseModel):
     refused: bool
     sources: list[Source]
     remaining: int
+
+
+def log_event(event: str, **fields) -> None:
+    """Écrit une ligne JSON sur la sortie standard.
+
+    Azure Container Apps envoie cette sortie dans Log Analytics : on peut ensuite relire
+    les vraies questions des visiteurs pour améliorer l'assistant.
+    Jamais d'adresse IP ni d'identifiant de visiteur dans ces lignes.
+    """
+    print(json.dumps({"event": event, **fields}, ensure_ascii=False), flush=True)
 
 
 @lru_cache
@@ -88,6 +100,7 @@ def ask_route(
     try:
         remaining = limiter.consume(visitor_id(client_ip(request)))
     except LimitReached as e:
+        log_event("limit", scope=e.scope)
         detail = (
             "Vous avez atteint la limite de questions pour aujourd'hui. Revenez demain."
             if e.scope == "visiteur"
@@ -95,12 +108,23 @@ def ask_route(
         )
         raise HTTPException(429, detail) from None
 
+    start = time.perf_counter()
     try:
         answer = asker(question)
     except Exception:
         # On garde le détail dans les journaux, pas dans la réponse au visiteur.
         log.exception("Échec de la réponse")
+        log_event("error", question=question)
         raise HTTPException(503, "Le service est momentanément indisponible.") from None
+
+    log_event(
+        "ask",
+        question=question,
+        answer=answer.text,
+        refused=answer.refused,
+        sources=[s["chunk_id"] for s in answer.sources if "chunk_id" in s],
+        seconds=round(time.perf_counter() - start, 2),
+    )
 
     return AskResponse(
         answer=answer.text,

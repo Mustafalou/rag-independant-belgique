@@ -1,11 +1,73 @@
 # rag-independant-belgique
 
-Démo d'assistant IA qui répond aux questions sur le statut d'indépendant en Belgique,
-uniquement à partir de documents publics officiels, avec les sources citées.
+**Démo en ligne : https://independant.mynextgen.be**
 
-Projet d'apprentissage et de démonstration (RAG sur Azure). En construction.
+Assistant IA qui répond aux questions sur le statut d'indépendant en Belgique, uniquement
+à partir de 20 pages publiques officielles (INASTI, INAMI, SPF Économie, Sécurité sociale),
+avec les sources citées. S'il ne trouve pas la réponse dans ces documents, il le dit.
+
+Projet personnel d'apprentissage et de démonstration : un RAG (Retrieval-Augmented Generation)
+écrit à la main, sans framework, déployé sur Azure.
 
 > Information générale, pas un conseil juridique. Vérifiez toujours auprès de votre caisse sociale.
+
+## Comment ça marche
+
+```mermaid
+flowchart LR
+    subgraph Préparation["Préparation (une fois, sur un PC)"]
+        A[20 pages officielles] --> B[Extraction du texte<br/>tableaux, menus retirés]
+        B --> C[155 morceaux<br/>300 mots max]
+        C --> D[Embeddings<br/>text-embedding-3-small]
+        D --> E[(Azure AI Search<br/>index hybride)]
+    end
+    subgraph Question["À chaque question"]
+        Q[Question] --> R[Recherche hybride<br/>mots + vecteurs, fusion RRF]
+        E --> R
+        R --> G[gpt-4.1-mini<br/>5 passages numérotés]
+        G --> S[Réponse avec sources<br/>ou refus]
+    end
+```
+
+- **Recherche hybride** : la recherche par mots trouve les termes exacts (« droit passerelle »),
+  la recherche par vecteurs trouve les questions formulées autrement (« j'ai fait faillite »).
+- **Génération encadrée** : le modèle ne voit que les 5 passages trouvés, doit citer
+  chaque passage utilisé et refuser si la réponse n'y est pas.
+
+## Évaluation
+
+30 questions de test (`eval/questions.yaml`) : 22 factuelles, 4 en langage familier,
+4 hors sujet. Résultat de la version en ligne :
+
+| Mesure | Score | Ce qu'elle vérifie |
+| --- | --- | --- |
+| Faits dans le contexte | 1,00 | les passages trouvés contiennent bien la réponse |
+| Faits trouvés | 0,99 | les chiffres attendus sont dans la réponse |
+| Refus corrects | 1,00 | refuse les questions hors sujet, et seulement celles-là |
+| Fidélité (LLM juge) | 0,89 | chaque phrase est soutenue par les sources |
+
+L'historique des essais est dans `eval/results/summary.csv`. Par exemple, chercher 50 voisins
+au lieu de 15 faisait **baisser** la qualité, et un tableau mal extrait trompait le juge.
+
+```powershell
+python scripts/evaluate.py --label mon-essai
+```
+
+## Architecture Azure
+
+- **Azure AI Search** (niveau gratuit) : index hybride `independant-fr`.
+- **Azure AI Foundry** : `text-embedding-3-small` et `gpt-4.1-mini`.
+- **Azure Container Apps** : l'API FastAPI et la page, de 0 à 1 copie (s'éteint sans visiteur).
+- **Sans aucune clé** : identité managée pour l'app, OIDC pour GitHub Actions.
+  L'app a seulement le droit de lire l'index.
+- **CI/CD** : à chaque push, tests et ruff, image Docker sur ghcr.io, déploiement.
+- **Protection du budget** : 10 questions par visiteur et par jour, 300 pour tout le site,
+  alerte de budget Azure.
+- **Journal des questions** : chaque question et sa réponse sont écrites dans Log Analytics
+  (sans adresse IP), gardées 30 jours, pour repérer les questions mal traitées.
+
+Guides : [docs/azure-etape4.md](docs/azure-etape4.md) (recherche) et
+[docs/azure-etape9.md](docs/azure-etape9.md) (mise en ligne).
 
 ## Lancer en local (Windows, PowerShell)
 
@@ -17,18 +79,39 @@ pytest
 uvicorn rag_be.api:app --reload
 ```
 
-Puis ouvrir http://127.0.0.1:8000 (la page de la démo), http://127.0.0.1:8000/health
-et http://127.0.0.1:8000/docs (la documentation de l'API).
+Puis ouvrir http://127.0.0.1:8000. Il faut le fichier `.env` (voir `.env.example`)
+et une connexion Azure (`az login`).
 
-La page appelle `POST /api/ask` avec `{"question": "..."}`. Il faut le fichier `.env`
-et une connexion Azure (`az login`), voir [docs/azure-etape4.md](docs/azure-etape4.md).
+Reconstruire l'index depuis les sources :
 
-## Limites de la démo publique
+```powershell
+python scripts/download_sources.py
+python scripts/build_chunks.py
+python scripts/build_index.py
+```
 
-- 10 questions par visiteur et par jour, 300 pour tout le site (réglables dans `.env`).
-- L'adresse IP n'est jamais gardée en clair : seulement une empreinte, en mémoire.
-- Question limitée à 500 caractères. Les erreurs internes ne sont pas montrées au visiteur.
+## Structure
+
+```
+src/rag_be/
+  ingest/        extraction HTML et découpage en morceaux
+  embeddings.py  vecteurs des textes
+  search_index.py  index et recherche hybride
+  generation.py  prompt, citations, refus
+  rag.py         le pipeline complet
+  evaluation.py  les mesures de qualité
+  api.py         FastAPI : page, /api/ask, /health
+  limits.py      limites par visiteur et par jour
+scripts/         téléchargement, index, évaluation
+eval/            questions de test et résultats
+```
+
+## Limites connues
+
+- 20 pages seulement : pas encore la mutualité, la TVA en détail ni les obligations comptables.
+- Les compteurs de limite sont en mémoire (une seule copie de l'app).
+- Les documents ne sont pas mis à jour automatiquement.
 
 ## Licence
 
-MIT
+MIT. Les pages sources appartiennent à leurs organismes ; seules leurs adresses sont dans le dépôt.

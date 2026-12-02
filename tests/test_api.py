@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pytest
@@ -93,3 +94,16 @@ def test_limiter_limite_globale_et_remise_a_zero():
 def test_visitor_id_ne_garde_pas_l_ip():
     assert "203.0.113.7" not in visitor_id("203.0.113.7")
     assert visitor_id("203.0.113.7") == visitor_id("203.0.113.7")
+
+
+def test_ask_journalise_la_question_sans_ip(client, capsys):
+    client.post(
+        "/api/ask",
+        json={"question": "Combien pour la PLCI ?"},
+        headers={"X-Forwarded-For": "203.0.113.7"},
+    )
+    lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    event = next(e for e in lines if e["event"] == "ask")
+    assert event["question"] == "Combien pour la PLCI ?"
+    assert event["sources"] == ["inasti-plci-001"]
+    assert "203.0.113.7" not in json.dumps(lines)

@@ -172,3 +172,33 @@ Voir les journaux de l'app :
 ```powershell
 az containerapp logs show -n $APP -g $RG --tail 50
 ```
+
+## 9. Lire les questions des visiteurs
+
+L'app écrit une ligne JSON par question (question, réponse, refus, sources, durée), sans
+adresse IP. Container Apps les envoie dans l'espace Log Analytics de l'environnement.
+
+Portail Azure > l'espace **Log Analytics** de l'environnement (dans `rg-jobradar`) > **Journaux**,
+puis colle cette requête (KQL) :
+
+```kusto
+ContainerAppConsoleLogs_CL
+| where ContainerAppName_s == "ca-ragbe" and Log_s startswith "{\"event\""
+| extend e = parse_json(Log_s)
+| where e.event == "ask"
+| project TimeGenerated, question = tostring(e.question), refus = tobool(e.refused),
+          secondes = todouble(e.seconds), reponse = tostring(e.answer)
+| order by TimeGenerated desc
+```
+
+Si la table n'existe pas, essaie `ContainerAppConsoleLogs` avec les colonnes
+`ContainerAppName` et `Log` (nom utilisé par les environnements récents).
+
+Les questions refusées à tort sont les plus utiles : elles montrent un sujet manquant
+dans les documents ou une recherche à améliorer. Ajoute-les à `eval/questions.yaml`.
+
+Vérifier la durée de conservation (30 jours annoncés sur la page) :
+
+```powershell
+az monitor log-analytics workspace list -g $JR_RG --query "[].{nom:name, jours:retentionInDays}" -o table
+```
