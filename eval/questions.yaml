@@ -169,8 +169,9 @@
 - id: q26
   type: familiere
   question: je suis étudiant et je fais des sites web à côté, je dois payer des cotisations ?
-  sources: [secu-etudiant-independant]
-  faits: ["8.430,73"]
+  # 8.430,73 (page FAQ du SPF, chiffres 2024) remplacé par le montant 2026 du barème INASTI
+  sources: [secu-etudiant-independant, inasti-brochure-cotisations-2026]
+  faits: ["8.687,04"]
 
 # Questions dont la réponse n'est PAS dans nos documents : l'assistant doit refuser
 
@@ -265,8 +266,8 @@
   type: familiere
   langue: nl
   question: ik ben student en ik maak websites naast mijn studies, moet ik bijdragen betalen?
-  sources: [secu-etudiant-independant]
-  faits: ["8.430,73"]
+  sources: [secu-etudiant-independant, inasti-brochure-cotisations-2026]
+  faits: ["8.687,04"]
 
 # Questions ajoutées avec les documents PDF (brochure INASTI « Cotisations 2026 » et fiche
 # SPF « Vos droits en tant qu'indépendant »). Faits recopiés depuis les PDF.

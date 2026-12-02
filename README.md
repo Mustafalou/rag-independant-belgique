@@ -127,6 +127,11 @@ eval/            questions de test et résultats
 ## Limites connues
 
 - 20 sujets seulement : pas encore la mutualité, la TVA en détail ni les obligations comptables.
+- Sources de dates différentes : la FAQ du SPF sur l'étudiant-indépendant donne encore les
+  montants 2024 (8.430,73 EUR), alors que le barème INASTI donne ceux de 2026 (8.687,04 EUR).
+  La recherche ramène la FAQ, pas le barème : l'assistant répond donc avec les chiffres 2024.
+  Une règle « prends la source la plus récente » dans le prompt n'a rien changé (essai
+  « regle-date ») : le modèle ne peut pas préférer une source qu'il ne reçoit pas.
 - Les compteurs de limite sont en mémoire (une seule copie de l'app).
 - Les documents ne sont pas mis à jour automatiquement.
 
