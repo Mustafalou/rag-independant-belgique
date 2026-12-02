@@ -10,6 +10,7 @@ from pathlib import Path
 
 from rag_be.ingest.chunking import chunk_document
 from rag_be.ingest.extract import extract
+from rag_be.ingest.pdf_extract import extract_pdf
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -25,10 +26,13 @@ def main() -> None:
     manifest = json.loads((RAW_DIR / "manifest.json").read_text(encoding="utf-8"))
     all_chunks = []
     for entry in manifest:
-        if entry.get("status") != 200 or not entry.get("file", "").endswith(".html"):
+        if entry.get("status") != 200 or not entry.get("file"):
             continue
-        html = (RAW_DIR / entry["file"]).read_text(encoding="utf-8", errors="replace")
-        doc = extract(html)
+        path = RAW_DIR / entry["file"]
+        if path.suffix == ".pdf":
+            doc = extract_pdf(path)
+        else:
+            doc = extract(path.read_text(encoding="utf-8", errors="replace"))
         langue = entry.get("langue") or "fr"
         chunks = chunk_document(
             doc, entry["id"], entry["url"], args.max_words, args.overlap, langue=langue

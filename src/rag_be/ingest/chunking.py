@@ -67,12 +67,14 @@ def chunk_document(
     chunks = []
     for section in doc.sections:
         context = doc.title if section.heading == doc.title else f"{doc.title} > {section.heading}"
+        # Pour un PDF, le lien ouvre directement la bonne page (#page=6).
+        link = f"{url}#page={section.page}" if section.page else url
         for piece in _split_paragraphs(section.paragraphs, max_words, overlap_words):
             chunks.append(
                 Chunk(
                     chunk_id=f"{source_id}-{len(chunks):03d}",
                     source_id=source_id,
-                    url=url,
+                    url=link,
                     title=doc.title,
                     section=section.heading,
                     text=f"{context}\n{piece}",

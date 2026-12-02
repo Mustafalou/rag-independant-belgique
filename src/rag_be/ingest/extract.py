@@ -36,6 +36,7 @@ NOISE_CLASSES = ["bds-input__labelhelp"]
 class Section:
     heading: str
     paragraphs: list[str] = field(default_factory=list)
+    page: int | None = None  # numéro de page, pour les PDF
 
     @property
     def text(self) -> str:

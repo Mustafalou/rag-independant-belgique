@@ -267,3 +267,44 @@
   question: ik ben student en ik maak websites naast mijn studies, moet ik bijdragen betalen?
   sources: [secu-etudiant-independant]
   faits: ["8.430,73"]
+
+# Questions ajoutées avec les documents PDF (brochure INASTI « Cotisations 2026 » et fiche
+# SPF « Vos droits en tant qu'indépendant »). Faits recopiés depuis les PDF.
+# À lancer une fois AVANT d'ajouter les PDF à l'index (label avant-pdf), puis après.
+
+- id: q42
+  type: factuelle
+  question: Combien paie un primostarter par trimestre si son revenu est faible ?
+  sources: [inasti-brochure-cotisations-2026]
+  faits: ["459,82", "8.972,07"]
+
+- id: q43
+  type: factuelle
+  question: Combien coûte la cotisation provisoire du premier trimestre d'un primostarter ?
+  sources: [inasti-brochure-cotisations-2026]
+  faits: ["771,90"]
+
+- id: q44
+  type: factuelle
+  question: Quelle est la cotisation trimestrielle maximum d'un indépendant à titre principal ?
+  sources: [inasti-brochure-cotisations-2026]
+  faits: ["5.103,05"]
+
+- id: q45
+  type: familiere
+  question: je suis indépendant et j'habite à Bruxelles, je m'adresse à qui pour les allocations familiales ?
+  sources: [secu-fiche-independants-2026]
+  faits: ["FAMIRIS"]
+
+- id: q46
+  type: factuelle
+  question: Combien de jours de congé de paternité peut prendre un indépendant ?
+  sources: [secu-fiche-independants-2026]
+  faits: ["20 jours"]
+
+- id: q47
+  type: factuelle
+  langue: nl
+  question: Hoeveel betaalt een primostarter per kwartaal als zijn inkomen laag is?
+  sources: [inasti-brochure-cotisations-2026]
+  faits: ["459,82"]

@@ -22,6 +22,10 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+# Lecture des PDF : seulement pour préparer l'index, pas dans l'image Docker.
+ingest = [
+    "pdfplumber>=0.11",
+]
 
 [build-system]
 requires = ["setuptools>=69"]
