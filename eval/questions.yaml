@@ -317,3 +317,36 @@
   question: qui dois-je appeler si j'ai des problèmes et que je veux une dispense
   sources: [secu-fiche-independants-2026]
   faits: ["caisse d'assurances sociales"]
+
+# Impôt des personnes physiques (SPF Finances, ajouté le 04/12/2026)
+
+- id: q49
+  type: factuelle
+  question: Quel est le taux d'imposition le plus bas et jusqu'à quel montant pour les revenus 2026 ?
+  sources: [spf-finances-taux-imposition]
+  faits: ["25 %", "16.720"]
+
+- id: q50
+  type: factuelle
+  question: Quel est le montant de la quotité exemptée d'impôt pour l'année de revenus 2025 ?
+  sources: [spf-finances-taux-imposition]
+  faits: ["10.910"]
+
+- id: q51
+  type: familiere
+  question: si je gagne pas beaucoup est-ce que je dois quand même payer des impôts ?
+  sources: [spf-finances-taux-imposition]
+  faits: ["quotité exemptée"]
+
+- id: q52
+  type: factuelle
+  question: À quel taux sont imposés les revenus de l'économie collaborative ?
+  sources: [spf-finances-taux-imposition]
+  faits: ["20 %"]
+
+- id: q53
+  type: factuelle
+  langue: nl
+  question: Wat is de belastingvrije som voor inkomstenjaar 2026?
+  sources: [spf-finances-taux-imposition]
+  faits: ["11.550"]

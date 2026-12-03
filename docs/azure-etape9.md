@@ -178,30 +178,43 @@ az containerapp logs show -n $APP -g $RG --tail 50
 L'app écrit une ligne JSON par question (question, réponse, refus, sources, durée), sans
 adresse IP. Container Apps les envoie dans l'espace Log Analytics de l'environnement.
 
-Portail Azure > l'espace **Log Analytics** de l'environnement (dans `rg-jobradar`) > **Journaux**,
-puis colle cette requête (KQL) :
+Le plus simple, depuis la racine du dépôt :
+
+```powershell
+.\scripts\journal.ps1            # 7 derniers jours, heure de Bruxelles
+.\scripts\journal.ps1 -Jours 30
+```
+
+Trois pièges rencontrés le 03/12 :
+- Chaque ligne de journal commence par `F ` avant le JSON : un filtre `startswith "{"` ne trouve rien.
+  On coupe avant la première accolade avec `substring(Log_s, indexof(Log_s, '{'))`.
+- Les journaux sont dans la table `ContainerAppConsoleLogs_CL` de l'espace Log Analytics de
+  `cae-jobradar`. Interrogés depuis la page de l'appli ou du groupe de ressources, ils n'apparaissent pas :
+  il faut interroger l'espace lui-même (`az monitor log-analytics query -w <customerId>`).
+- Sous Windows, `az` est un fichier .cmd qui coupe un argument au premier retour à la ligne :
+  la requête KQL doit tenir sur une seule ligne.
+
+La requête utilisée par le script, à coller aussi dans l'espace Log Analytics > **Journaux** (mode KQL) :
 
 ```kusto
 ContainerAppConsoleLogs_CL
-| where ContainerAppName_s == "ca-ragbe" and Log_s startswith "{\"event\""
-| extend e = parse_json(Log_s)
-| where e.event == "ask"
-| project TimeGenerated, question = tostring(e.question), refus = tobool(e.refused),
-          secondes = todouble(e.seconds), reponse = tostring(e.answer)
-| order by TimeGenerated desc
+| where ContainerAppName_s == 'ca-ragbe' and Log_s has 'event'
+| extend e = parse_json(substring(Log_s, indexof(Log_s, '{')))
+| where tostring(e.event) in ('ask', 'feedback')
+| extend heure = datetime_utc_to_local(TimeGenerated, 'Europe/Brussels')
+| project heure, id = tostring(e.id), event = tostring(e.event), vote = tostring(e.vote),
+          refus = tostring(e.refused), question = tostring(e.question)
+| order by heure desc
 ```
 
-Si la table n'existe pas, essaie `ContainerAppConsoleLogs` avec les colonnes
-`ContainerAppName` et `Log` (nom utilisé par les environnements récents).
-
-Les votes 👍 / 👎, avec la question et la réponse correspondantes (jointure sur `id`) :
+Les votes 👍 / 👎 avec la question et la réponse correspondantes (jointure sur `id`) :
 
 ```kusto
 let logs = ContainerAppConsoleLogs_CL
-| where ContainerAppName_s == "ca-ragbe" and Log_s startswith "{\"event\""
-| extend e = parse_json(Log_s);
-logs | where e.event == "feedback" | project TimeGenerated, id = tostring(e.id), vote = tostring(e.vote)
-| join kind=leftouter (logs | where e.event == "ask"
+| where ContainerAppName_s == 'ca-ragbe' and Log_s has 'event'
+| extend e = parse_json(substring(Log_s, indexof(Log_s, '{')));
+logs | where e.event == 'feedback' | project TimeGenerated, id = tostring(e.id), vote = tostring(e.vote)
+| join kind=leftouter (logs | where e.event == 'ask'
     | project id = tostring(e.id), question = tostring(e.question), reponse = tostring(e.answer)) on id
 | project TimeGenerated, vote, question, reponse
 | order by TimeGenerated desc

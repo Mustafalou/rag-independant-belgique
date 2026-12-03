@@ -15,7 +15,8 @@ def main() -> None:
     question = " ".join(sys.argv[1:]) or "Combien de cotisations sociales dois-je payer ?"
     settings = get_settings()
     # Mêmes réglages que l'assistant pour une question en français : knn 15, pages non NL,
-    # au plus 2 passages par page.
+    # même limite de passages par page. Différence : l'assistant cherche avec la question
+    # reformulée par prepare_question, ici on cherche avec la question telle quelle.
     plan = search_plan("fr", question, question)
     vector = embed_texts(openai_client(), [plan.query], settings.embedding_deployment)[0]
     hits = hybrid_search(
