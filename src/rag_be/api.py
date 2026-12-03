@@ -1,8 +1,9 @@
-"""API web de la démo : la page, la route /api/ask et la route de santé."""
+"""API web de la démo : la page, les routes /api/ask et /api/feedback, et la route de santé."""
 
 import json
 import logging
 import time
+import uuid
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -37,11 +38,17 @@ class Source(BaseModel):
 
 
 class AskResponse(BaseModel):
+    id: str  # identifiant de la réponse, pour le vote 👍 / 👎
     answer: str
     lang: str  # langue de la réponse (celle de la question, ou celle de la page si doute)
     refused: bool
     sources: list[Source]
     remaining: int
+
+
+class FeedbackRequest(BaseModel):
+    id: str = Field(pattern=r"^[0-9a-f]{12}$")
+    vote: Literal["up", "down"]
 
 
 def log_event(event: str, **fields) -> None:
@@ -119,8 +126,10 @@ def ask_route(
         log_event("error", question=question)
         raise HTTPException(503, "Le service est momentanément indisponible.") from None
 
+    answer_id = uuid.uuid4().hex[:12]
     log_event(
         "ask",
+        id=answer_id,
         page_lang=body.lang,
         lang=answer.lang,
         question=question,
@@ -131,6 +140,7 @@ def ask_route(
     )
 
     return AskResponse(
+        id=answer_id,
         answer=answer.text,
         lang=answer.lang,
         refused=answer.refused,
@@ -140,3 +150,14 @@ def ask_route(
         ],
         remaining=remaining,
     )
+
+
+@app.post("/api/feedback")
+def feedback_route(body: FeedbackRequest) -> dict:
+    """Vote 👍 / 👎 d'un visiteur sur une réponse.
+
+    On écrit seulement l'identifiant de la réponse et le vote : dans Log Analytics, on
+    retrouve la question et la réponse correspondantes grâce à l'identifiant.
+    """
+    log_event("feedback", id=body.id, vote=body.vote)
+    return {"ok": True}

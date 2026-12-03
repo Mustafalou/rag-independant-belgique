@@ -49,6 +49,10 @@
   .sources span { color: var(--muted); display: block; font-size: .85rem; }
   .meta { color: var(--muted); font-size: .85rem; margin-top: 10px; }
   .error { color: var(--warn); }
+  .feedback { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: .88rem; flex-wrap: wrap; }
+  .feedback button { background: transparent; border: 1px solid var(--line); border-radius: 8px;
+                     padding: 4px 10px; font-size: 1rem; cursor: pointer; color: inherit; }
+  .feedback button:hover { border-color: var(--accent); }
   footer { color: var(--muted); font-size: .85rem; margin-top: 40px; }
   footer a { color: var(--muted); }
   h1 { min-width: 0; overflow-wrap: anywhere; }
@@ -92,7 +96,7 @@
 const TEXT = {
   fr: {
     title: "Assistant statut d'indépendant",
-    lead: "Posez une question sur le statut d'indépendant en Belgique. L'assistant répond uniquement à partir de pages officielles (INASTI, INAMI, SPF Économie, Sécurité sociale) et cite ses sources. Vous pouvez écrire en français, en néerlandais ou en anglais : il répond dans la langue de votre question.",
+    lead: "Posez une question sur le statut d'indépendant en Belgique. L'assistant répond uniquement à partir de pages et documents officiels (INASTI, INAMI, SPF Économie, Sécurité sociale) et cite ses sources. Vous pouvez écrire en français, en néerlandais ou en anglais : il répond dans la langue de votre question.",
     notice: "Démo : information générale, pas un conseil juridique ou fiscal. Vérifiez toujours auprès de votre caisse d'assurances sociales. Ne saisissez pas de données personnelles : les questions sont enregistrées de façon anonyme pendant 30 jours pour améliorer l'assistant.",
     placeholder: "Ex. : Combien de cotisations sociales vais-je payer ?",
     send: "Demander",
@@ -104,6 +108,8 @@ const TEXT = {
     ],
     loading: "Recherche dans les documents…",
     remaining: "Questions restantes aujourd'hui : ",
+    helpful: "Cette réponse vous a-t-elle aidé ?",
+    thanks: "Merci pour votre retour !",
     limit: "Limite de questions atteinte pour aujourd'hui. Revenez demain.",
     error: "La question n'a pas pu être traitée. Réessayez plus tard.",
     offline: "Connexion impossible. Réessayez.",
@@ -112,7 +118,7 @@ const TEXT = {
   },
   en: {
     title: "Belgian self-employed status assistant",
-    lead: "Ask a question about self-employed status in Belgium. The assistant answers only from official pages (INASTI, INAMI, FPS Economy, Social Security), which are in French, and cites its sources. You can write in English, French or Dutch: it answers in the language of your question.",
+    lead: "Ask a question about self-employed status in Belgium. The assistant answers only from official pages and documents (INASTI, INAMI, FPS Economy, Social Security), which are in French and Dutch, and cites its sources. You can write in English, French or Dutch: it answers in the language of your question.",
     notice: "Demo: general information, not legal or tax advice. Always check with your social insurance fund. Do not enter personal data: questions are stored anonymously for 30 days to improve the assistant.",
     placeholder: "E.g.: How much will I pay in social contributions?",
     send: "Ask",
@@ -124,6 +130,8 @@ const TEXT = {
     ],
     loading: "Searching the documents…",
     remaining: "Questions left today: ",
+    helpful: "Was this answer helpful?",
+    thanks: "Thanks for your feedback!",
     limit: "Daily question limit reached. Please come back tomorrow.",
     error: "The question could not be processed. Please try again later.",
     offline: "Cannot connect. Please try again.",
@@ -132,7 +140,7 @@ const TEXT = {
   },
   nl: {
     title: "Assistent zelfstandigenstatuut",
-    lead: "Stel een vraag over het statuut van zelfstandige in België. De assistent antwoordt alleen op basis van officiële pagina's (RSVZ, RIZIV, FOD Economie, Sociale Zekerheid), die in het Frans zijn, en vermeldt zijn bronnen. U kunt in het Nederlands, Frans of Engels schrijven: hij antwoordt in de taal van uw vraag.",
+    lead: "Stel een vraag over het statuut van zelfstandige in België. De assistent antwoordt alleen op basis van officiële pagina's en documenten (RSVZ, RIZIV, FOD Economie, Sociale Zekerheid) en vermeldt zijn bronnen. U kunt in het Nederlands, Frans of Engels schrijven: hij antwoordt in de taal van uw vraag.",
     notice: "Demo: algemene informatie, geen juridisch of fiscaal advies. Controleer altijd bij uw sociaal verzekeringsfonds. Geef geen persoonsgegevens in: vragen worden 30 dagen anoniem bewaard om de assistent te verbeteren.",
     placeholder: "Bv.: Hoeveel sociale bijdragen ga ik betalen?",
     send: "Vragen",
@@ -144,6 +152,8 @@ const TEXT = {
     ],
     loading: "Zoeken in de documenten…",
     remaining: "Resterende vragen vandaag: ",
+    helpful: "Was dit antwoord nuttig?",
+    thanks: "Bedankt voor uw feedback!",
     limit: "Dagelijkse limiet bereikt. Kom morgen terug.",
     error: "De vraag kon niet worden verwerkt. Probeer het later opnieuw.",
     offline: "Geen verbinding. Probeer opnieuw.",
@@ -211,6 +221,26 @@ function renderAnswer(text, sources) {
   return p;
 }
 
+// 👍 / 👎 sous la réponse : un seul vote, puis un merci.
+function feedbackBox(id, t) {
+  const box = el("div", { className: "feedback" });
+  box.append(el("span", {}, t.helpful));
+  for (const [vote, icon, label] of [["up", "👍", "Oui"], ["down", "👎", "Non"]]) {
+    const b = el("button", { type: "button", title: label }, icon);
+    b.setAttribute("aria-label", label);
+    b.addEventListener("click", () => {
+      box.replaceChildren(el("span", {}, t.thanks));
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, vote }),
+      }).catch(() => {});
+    });
+    box.append(b);
+  }
+  return box;
+}
+
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const question = input.value.trim();
@@ -244,6 +274,7 @@ form.addEventListener("submit", async e => {
         }
         card.append(ol);
       }
+      card.append(feedbackBox(data.id, t));
       card.append(el("p", { className: "meta" }, t.remaining + data.remaining));
     }
     result.replaceChildren(card);

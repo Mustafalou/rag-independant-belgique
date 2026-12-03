@@ -194,7 +194,20 @@ ContainerAppConsoleLogs_CL
 Si la table n'existe pas, essaie `ContainerAppConsoleLogs` avec les colonnes
 `ContainerAppName` et `Log` (nom utilisé par les environnements récents).
 
-Les questions refusées à tort sont les plus utiles : elles montrent un sujet manquant
+Les votes 👍 / 👎, avec la question et la réponse correspondantes (jointure sur `id`) :
+
+```kusto
+let logs = ContainerAppConsoleLogs_CL
+| where ContainerAppName_s == "ca-ragbe" and Log_s startswith "{\"event\""
+| extend e = parse_json(Log_s);
+logs | where e.event == "feedback" | project TimeGenerated, id = tostring(e.id), vote = tostring(e.vote)
+| join kind=leftouter (logs | where e.event == "ask"
+    | project id = tostring(e.id), question = tostring(e.question), reponse = tostring(e.answer)) on id
+| project TimeGenerated, vote, question, reponse
+| order by TimeGenerated desc
+```
+
+Les questions refusées à tort, et les réponses notées 👎, sont les plus utiles : elles montrent un sujet manquant
 dans les documents ou une recherche à améliorer. Ajoute-les à `eval/questions.yaml`.
 
 Vérifier la durée de conservation (30 jours annoncés sur la page) :

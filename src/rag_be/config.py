@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     # Nombre de voisins cherchés par la recherche vectorielle avant la fusion hybride.
     # Mesuré le 01/12 : 5 rate q09, 50 rate q22, 15 trouve tout (faits_dans_contexte 1.0).
     search_knn: int = 15
+    # Nombre maximum de passages d'une même page parmi les 5 envoyés au modèle (0 = sans limite).
+    # Sans limite, une longue page peut prendre les 5 places (vu le 03/12 : 4 passages
+    # « droit passerelle » cachaient la fiche SPF qui contenait la réponse).
+    # 2 coupait des réponses réparties sur 3 passages d'une même page (PLCI, maladie, étudiant).
+    search_max_per_source: int = 3
 
     # Limites de la démo publique (protègent le budget Azure)
     daily_limit_per_visitor: int = 10  # questions par visiteur et par jour

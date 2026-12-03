@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from rag_be.embeddings import embed_texts
-from rag_be.search_index import build_index, search_plan
+from rag_be.search_index import build_index, diversify, search_plan
 
 
 class FakeEmbeddings:
@@ -53,3 +53,10 @@ def test_autres_langues_cherchees_en_francais_hors_pages_nl():
     assert plan.query == "Qu'est-ce que le droit passerelle ?"
     assert plan.filter == "langue ne 'nl'"
     assert plan.search_fields is None
+
+
+def test_diversify_limite_les_passages_par_page():
+    hits = [{"source_id": s} for s in ["a", "a", "a", "a", "b", "a", "c"]]
+    kept = diversify(hits, top=3, max_per_source=2)
+    assert [h["source_id"] for h in kept] == ["a", "a", "b"]
+    assert diversify(hits, top=3, max_per_source=0) == hits[:3]

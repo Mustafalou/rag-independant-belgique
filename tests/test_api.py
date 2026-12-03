@@ -118,3 +118,17 @@ def test_ask_transmet_la_langue(client):
     assert fake_ask.lang == "en"
     bad = client.post("/api/ask", json={"question": "Question ?", "lang": "de"})
     assert bad.status_code == 422
+
+
+def test_feedback_journalise_le_vote(client, capsys):
+    answer_id = client.post("/api/ask", json={"question": "C'est quoi la PLCI ?"}).json()["id"]
+    capsys.readouterr()
+    response = client.post("/api/feedback", json={"id": answer_id, "vote": "down"})
+    assert response.status_code == 200
+    line = json.loads(capsys.readouterr().out.strip())
+    assert line == {"event": "feedback", "id": answer_id, "vote": "down"}
+
+
+def test_feedback_refuse_un_vote_invalide(client):
+    assert client.post("/api/feedback", json={"id": "abc", "vote": "up"}).status_code == 422
+    assert client.post("/api/feedback", json={"id": "0" * 12, "vote": "bof"}).status_code == 422

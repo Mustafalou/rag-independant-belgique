@@ -80,6 +80,7 @@ def hybrid_search(
     knn: int | None = None,
     filter: str | None = None,
     search_fields: list[str] | None = None,
+    max_per_source: int = 0,
 ) -> list[dict]:
     """Recherche hybride : mots-clés ET sens, combinés par Azure (fusion RRF).
 
@@ -88,6 +89,7 @@ def hybrid_search(
     `knn` : nombre de voisins vectoriels considérés avant la fusion (plus large que `top`
     pour que la fusion ait plus de candidats parmi lesquels choisir).
     `filter` et `search_fields` : voir `search_plan`.
+    `max_per_source` : voir `diversify`. On demande alors plus de résultats pour pouvoir trier.
     """
     results = client.search(
         search_text=question,
@@ -99,9 +101,31 @@ def hybrid_search(
         select=["chunk_id", "source_id", "url", "title", "section", "text", "langue"],
         filter=filter,
         search_fields=search_fields,
-        top=top,
+        top=top * 4 if max_per_source else top,
     )
-    return [{**r, "score": r["@search.score"]} for r in results]
+    hits = [{**r, "score": r["@search.score"]} for r in results]
+    return diversify(hits, top, max_per_source)
+
+
+def diversify(hits: list[dict], top: int, max_per_source: int) -> list[dict]:
+    """Garde les meilleurs passages, mais au plus `max_per_source` par page.
+
+    Les passages restent dans l'ordre des scores : on saute seulement ceux d'une page
+    déjà assez représentée, pour laisser de la place aux autres documents.
+    """
+    if not max_per_source:
+        return hits[:top]
+    kept: list[dict] = []
+    per_source: dict[str, int] = {}
+    for hit in hits:
+        source = hit["source_id"]
+        if per_source.get(source, 0) >= max_per_source:
+            continue
+        per_source[source] = per_source.get(source, 0) + 1
+        kept.append(hit)
+        if len(kept) == top:
+            break
+    return kept
 
 
 @dataclass

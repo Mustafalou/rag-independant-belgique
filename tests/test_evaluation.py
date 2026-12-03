@@ -14,6 +14,7 @@ HITS = [{"source_id": "inasti-plci", "chunk_id": "inasti-plci-001", "url": "u", 
 def test_normalize_ignore_separateurs_et_espaces():
     assert normalize("75.024,54 €") == normalize("75 024,54 €")
     assert normalize("20,50 %") == normalize("20,50%")
+    assert normalize("caisse d\u2019assurances") == normalize("caisse d'assurances")
 
 
 def test_fact_recall_compte_les_faits_presents():

@@ -24,5 +24,6 @@ def ask(question: str, top: int = 5, lang: str = "fr") -> Answer:
         knn=settings.search_knn,
         filter=plan.filter,
         search_fields=plan.search_fields,
+        max_per_source=settings.search_max_per_source,
     )
     return generate(client, settings.chat_deployment, question, hits, answer_lang)

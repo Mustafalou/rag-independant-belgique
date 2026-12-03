@@ -33,8 +33,8 @@ class Score:
 
 
 def normalize(text: str) -> str:
-    """Rend la comparaison insensible à la casse, aux espaces et aux séparateurs de milliers."""
-    text = text.lower().replace(" ", " ").replace(" ", " ")
+    """Rend la comparaison insensible à la casse, aux espaces, aux apostrophes et aux séparateurs de milliers."""
+    text = text.lower().replace("\u2019", "'").replace(" ", " ").replace(" ", " ")
     text = re.sub(r"(?<=\d)[.\s](?=\d{3}\b)", "", text)  # 75.024,54 -> 75024,54
     return re.sub(r"\s+", "", text)
 

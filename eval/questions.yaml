@@ -309,3 +309,11 @@
   question: Hoeveel betaalt een primostarter per kwartaal als zijn inkomen laag is?
   sources: [inasti-brochure-cotisations-2026]
   faits: ["459,82"]
+
+# Questions réelles posées sur le site (03/12/2026)
+
+- id: q48
+  type: familiere
+  question: qui dois-je appeler si j'ai des problèmes et que je veux une dispense
+  sources: [secu-fiche-independants-2026]
+  faits: ["caisse d'assurances sociales"]
